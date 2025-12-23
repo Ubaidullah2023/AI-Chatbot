@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-AI Chatbot</title>
+    
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --light-bg: #ffffff;
+            --dark-bg: #0f172a;
+            --light-surface: #f8fafc;
+            --dark-surface: #1e293b;
+            --light-text: #1e293b;
+            --dark-text: #f1f5f9;
+            --border-light: #e2e8f0;
+            --border-dark: #334155;
+            --user-bubble: #6366f1;
+            --bot-bubble-light: #f1f5f9;
+            --bot-bubble-dark: #334155;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .dark-mode {
+            --light-bg: var(--dark-bg);
+            --light-surface: var(--dark-surface);
+            --light-text: var(--dark-text);
+            --border-light: var(--border-dark);
+            --bot-bubble-light: var(--bot-bubble-dark);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: background 0.3s;
+        }
+
+        .dark-mode body {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        }
+
+        #chat-container {
+            width: 100%;
+            max-width: 900px;
+            height: 90vh;
+            max-height: 800px;
+            background: var(--light-bg);
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid var(--border-light);
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-title {
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .provider-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .icon-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            backdrop-filter: blur(10px);
+        }
+
+        .icon-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        .chat-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            background: var(--light-surface);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .message.user .message-avatar {
+            background: var(--user-bubble);
+            color: white;
+        }
+
+        .message.bot .message-avatar {
+            background: var(--primary);
+            color: white;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 16px;
+            line-height: 1.6;
+            word-wrap: break-word;
+        }
+
+        .message.user .message-content {
+            background: var(--user-bubble);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.bot .message-content {
+            background: var(--bot-bubble-light);
+            color: var(--light-text);
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        .message-content p {
+            margin: 0 0 8px 0;
+        }
+
+        .message-content p:last-child {
+            margin-bottom: 0;
+        }
+
+        .message-content code {
+            background: rgba(0, 0, 0, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            font-family: 'Courier New', monospace;
+        }
+
+        .dark-mode .message-content code {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .message-content pre {
+            background: rgba(0, 0, 0, 0.05);
+            padding: 12px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 8px 0;
+        }
+
+        .dark-mode .message-content pre {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .message-content ul, .message-content ol {
+            margin: 8px 0;
+            padding-left: 24px;
+        }
+
+        .message-content li {
+            margin: 4px 0;
+        }
+
+        .message-content a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s;
+            border-bottom: 1px solid transparent;
+        }
+
+        .message-content a:hover {
+            color: var(--secondary);
+            border-bottom-color: var(--secondary);
+        }
+
+        .dark-mode .message-content a {
+            color: #60a5fa; /* Light blue for better visibility in dark mode */
+        }
+
+        .dark-mode .message-content a:hover {
+            color: #93c5fd; /* Lighter blue on hover */
+            border-bottom-color: #93c5fd;
+        }
+
+        .loading {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            color: var(--light-text);
+            font-style: italic;
+            padding: 12px 16px;
+        }
+
+        .loading-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .loading-dots span {
+            width: 6px;
+            height: 6px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .loading-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .loading-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        .input-area {
+            padding: 20px 24px;
+            background: var(--light-bg);
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        #user-input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid var(--border-light);
+            border-radius: 24px;
+            background: var(--light-surface);
+            color: var(--light-text);
+            font-size: 15px;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        #user-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        #send-btn {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        #send-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px -2px rgba(99, 102, 241, 0.4);
+        }
+
+        #send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+            animation: fadeIn 0.2s;
+        }
+
+        .modal-content {
+            background: var(--light-bg);
+            border-radius: 20px;
+            padding: 32px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            margin-bottom: 24px;
+        }
+
+        .modal-header h2 {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--light-text);
+            margin-bottom: 8px;
+        }
+
+        .modal-header p {
+            color: var(--light-text);
+            opacity: 0.7;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--light-text);
+            font-size: 14px;
+        }
+
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border-light);
+            border-radius: 12px;
+            background: var(--light-surface);
+            color: var(--light-text);
+            font-size: 15px;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .form-group select:focus,
+        .form-group input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .form-group small {
+            display: block;
+            margin-top: 6px;
+            color: var(--light-text);
+            opacity: 0.6;
+            font-size: 12px;
+        }
+
+        .form-group a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .form-group a:hover {
+            text-decoration: underline;
+            color: var(--secondary);
+        }
+
+        .dark-mode .form-group a {
+            color: #60a5fa; /* Light blue for better visibility in dark mode */
+        }
+
+        .dark-mode .form-group a:hover {
+            color: #93c5fd; /* Lighter blue on hover */
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--light-surface);
+            color: var(--light-text);
+            border: 2px solid var(--border-light);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-light);
+        }
+
+        .provider-info {
+            background: var(--light-surface);
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 8px;
+            font-size: 12px;
+            color: var(--light-text);
+            opacity: 0.8;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Scrollbar styling */
+        .chat-area::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .chat-area::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .chat-area::-webkit-scrollbar-thumb {
+            background: var(--border-light);
+            border-radius: 4px;
+        }
+
+        .chat-area::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <div id="chat-container">
+        <div class="header">
+            <div class="header-left">
+            <div class="header-title">
+                    <span class="material-icons">smart_toy</span>
+                    Multi-AI Chatbot
+            </div>
+                <div class="provider-badge" id="current-provider">Select Provider</div>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn" id="settings-btn" onclick="openSettings()" title="Settings">
+                    <span class="material-icons">settings</span>
+                </button>
+                <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="Toggle Theme">
+                    <span class="material-icons">dark_mode</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="chat-area" id="chat-history">
+            <div class="message bot">
+                <div class="message-avatar">AI</div>
+                <div class="message-content">
+                    <p>Hello! 👋 I'm your Multi-AI Assistant. Please configure your API keys in settings to get started.</p>
+                    <p><strong>🔒 Security Note:</strong> Never hardcode API keys in your code! Always use the settings modal to enter your keys securely.</p>
+                    <p>I support multiple AI providers:</p>
+                    <ul>
+                        <li>🤖 Google Gemini - <a href="https://aistudio.google.com/api-keys" target="_blank">Get API Key</a></li>
+                        <li>🧠 OpenAI (ChatGPT) - <a href="https://platform.openai.com/api-keys" target="_blank">Get API Key</a></li>
+                        <li>🚀 Deepseek - <a href="https://platform.deepseek.com/api_keys" target="_blank">Get API Key</a></li>
+                        <li>🌟 Anthropic Claude - <a href="https://console.anthropic.com/settings/keys" target="_blank">Get API Key</a></li>
+                        <li>💡 And more...</li>
+                    </ul>
+                    <p>Click the ⚙️ settings icon in the header to configure your API keys.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="input-area">
+            <div class="input-wrapper">
+            <input type="text" id="user-input" placeholder="Type your message here..." onkeypress="handleKeyPress(event)">
+            </div>
+            <button id="send-btn" onclick="sendMessage()">
+                <span class="material-icons">send</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚙️ Settings</h2>
+                <p>Configure your AI provider and API keys</p>
+        </div>
+
+            <div class="form-group">
+                <label for="provider-select">AI Provider</label>
+                <select id="provider-select" onchange="updateProviderInfo()">
+                    <option value="gemini">Google Gemini</option>
+                    <option value="openai">OpenAI (ChatGPT)</option>
+                    <option value="deepseek">Deepseek</option>
+                    <option value="claude">Anthropic Claude</option>
+                    <option value="groq">Groq</option>
+                    <option value="mistral">Mistral AI</option>
+                </select>
+    </div>
+
+            <div class="form-group">
+                <label for="api-key-input">API Key</label>
+                <input type="password" id="api-key-input" placeholder="Enter your API key">
+                <small id="api-key-info">
+                    ⚠️ <strong>Security:</strong> Never hardcode API keys in your code! Get your API key from <a href="https://aistudio.google.com/api-keys" target="_blank">Google AI Studio</a> and enter it here. Keys are stored securely in your browser.
+                </small>
+            </div>
+
+            <div class="form-group" id="model-group">
+                <label for="model-select">Model</label>
+                <select id="model-select">
+                    <option value="gemini-2.0-flash-exp">Gemini 2.0 Flash (Latest)</option>
+                    <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+                    <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
+                </select>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
+                <button class="btn btn-secondary" onclick="closeSettings()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="config.js"></script>
+
+    <script>
+        // Global state
+        let currentProvider = 'gemini';
+        let currentApiKey = null;
+        let currentModel = null;
+        let conversationHistory = [];
+
+        // Provider configurations
+        const providers = {
+            gemini: {
+                name: 'Google Gemini',
+                models: [
+                    { value: 'gemini-2.0-flash-exp', label: 'Gemini 2.0 Flash (Latest)' },
+                    { value: 'gemini-1.5-pro', label: 'Gemini 1.5 Pro' },
+                    { value: 'gemini-1.5-flash', label: 'Gemini 1.5 Flash' }
+                ],
+                defaultModel: 'gemini-2.0-flash-exp',
+                apiKeyUrl: 'https://aistudio.google.com/api-keys',
+                getApiUrl: (key, model) => `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`
+            },
+            openai: {
+                name: 'OpenAI',
+                models: [
+                    { value: 'gpt-4o', label: 'GPT-4o (Latest)' },
+                    { value: 'gpt-4-turbo', label: 'GPT-4 Turbo' },
+                    { value: 'gpt-3.5-turbo', label: 'GPT-3.5 Turbo' }
+                ],
+                defaultModel: 'gpt-4o',
+                apiKeyUrl: 'https://platform.openai.com/api-keys',
+                getApiUrl: () => 'https://api.openai.com/v1/chat/completions'
+            },
+            deepseek: {
+                name: 'Deepseek',
+                models: [
+                    { value: 'deepseek-chat', label: 'Deepseek Chat' },
+                    { value: 'deepseek-coder', label: 'Deepseek Coder' }
+                ],
+                defaultModel: 'deepseek-chat',
+                apiKeyUrl: 'https://platform.deepseek.com/api_keys',
+                getApiUrl: () => 'https://api.deepseek.com/v1/chat/completions'
+            },
+            claude: {
+                name: 'Anthropic Claude',
+                models: [
+                    { value: 'claude-3-5-sonnet-20241022', label: 'Claude 3.5 Sonnet (Latest)' },
+                    { value: 'claude-3-opus-20240229', label: 'Claude 3 Opus' },
+                    { value: 'claude-3-sonnet-20240229', label: 'Claude 3 Sonnet' }
+                ],
+                defaultModel: 'claude-3-5-sonnet-20241022',
+                apiKeyUrl: 'https://console.anthropic.com/settings/keys',
+                getApiUrl: () => 'https://api.anthropic.com/v1/messages'
+            },
+            groq: {
+                name: 'Groq',
+                models: [
+                    { value: 'llama-3.1-70b-versatile', label: 'Llama 3.1 70B' },
+                    { value: 'mixtral-8x7b-32768', label: 'Mixtral 8x7B' }
+                ],
+                defaultModel: 'llama-3.1-70b-versatile',
+                apiKeyUrl: 'https://console.groq.com/keys',
+                getApiUrl: () => 'https://api.groq.com/openai/v1/chat/completions'
+            },
+            mistral: {
+                name: 'Mistral AI',
+                models: [
+                    { value: 'mistral-large-latest', label: 'Mistral Large' },
+                    { value: 'mistral-medium', label: 'Mistral Medium' }
+                ],
+                defaultModel: 'mistral-large-latest',
+                apiKeyUrl: 'https://console.mistral.ai/api-keys/',
+                getApiUrl: () => 'https://api.mistral.ai/v1/chat/completions'
+            }
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSettings();
+            initializeTheme();
+            checkApiKey();
+        });
+
+        function loadSettings() {
+            const savedProvider = localStorage.getItem('ai_provider') || 'gemini';
+            const savedModel = localStorage.getItem('ai_model');
+            let savedApiKey = localStorage.getItem(`api_key_${savedProvider}`);
+
+            // Try to load from config.js if available (backward compatibility)
+            if (!savedApiKey || savedApiKey.trim() === '') {
+                if (typeof CONFIG !== 'undefined') {
+                    if (savedProvider === 'gemini' && CONFIG.GEMINI && CONFIG.GEMINI.API_KEY) {
+                        savedApiKey = CONFIG.GEMINI.API_KEY;
+                    } else if (savedProvider === 'openai' && CONFIG.OPENAI && CONFIG.OPENAI.API_KEY) {
+                        savedApiKey = CONFIG.OPENAI.API_KEY;
+                    } else if (savedProvider === 'deepseek' && CONFIG.DEEPSEEK && CONFIG.DEEPSEEK.API_KEY) {
+                        savedApiKey = CONFIG.DEEPSEEK.API_KEY;
+                    } else if (savedProvider === 'claude' && CONFIG.CLAUDE && CONFIG.CLAUDE.API_KEY) {
+                        savedApiKey = CONFIG.CLAUDE.API_KEY;
+                    } else if (savedProvider === 'groq' && CONFIG.GROQ && CONFIG.GROQ.API_KEY) {
+                        savedApiKey = CONFIG.GROQ.API_KEY;
+                    } else if (savedProvider === 'mistral' && CONFIG.MISTRAL && CONFIG.MISTRAL.API_KEY) {
+                        savedApiKey = CONFIG.MISTRAL.API_KEY;
+                    }
+                }
+            }
+
+            currentProvider = savedProvider;
+            if (savedModel) currentModel = savedModel;
+            if (savedApiKey && savedApiKey.trim() !== '') {
+                currentApiKey = savedApiKey.trim();
+            }
+
+            updateProviderBadge();
+            updateModelSelect();
+        }
+
+        function checkApiKey() {
+            if (!currentApiKey || currentApiKey.trim() === '') {
+                // Don't auto-open settings, just show a message
+                // User can click settings when ready
+            }
+        }
+
+        function updateProviderBadge() {
+            const badge = document.getElementById('current-provider');
+            badge.textContent = providers[currentProvider].name;
+        }
+
+        function updateModelSelect() {
+            const select = document.getElementById('model-select');
+            const provider = providers[currentProvider];
+            
+            select.innerHTML = '';
+            provider.models.forEach(model => {
+                const option = document.createElement('option');
+                option.value = model.value;
+                option.textContent = model.label;
+                if (model.value === (currentModel || provider.defaultModel)) {
+                    option.selected = true;
+                }
+                select.appendChild(option);
+            });
+        }
+
+        function openSettings() {
+            document.getElementById('settings-modal').classList.remove('hidden');
+            document.getElementById('provider-select').value = currentProvider;
+            document.getElementById('api-key-input').value = currentApiKey || '';
+            updateProviderInfo();
+            updateModelSelect();
+        }
+
+        function closeSettings() {
+            document.getElementById('settings-modal').classList.add('hidden');
+        }
+
+        function updateProviderInfo() {
+            const providerValue = document.getElementById('provider-select').value;
+            const provider = providers[providerValue];
+            const info = document.getElementById('api-key-info');
+            
+            const securityWarning = providerValue === 'gemini' 
+                ? '⚠️ <strong>Security:</strong> Never hardcode API keys! Get your key from '
+                : 'Get your API key from ';
+            info.innerHTML = `${securityWarning}<a href="${provider.apiKeyUrl}" target="_blank">${provider.name}</a>. Keys are stored securely in your browser.`;
+            
+            updateModelSelect();
+        }
+
+        function saveSettings() {
+            const provider = document.getElementById('provider-select').value;
+            const apiKey = document.getElementById('api-key-input').value.trim();
+            const model = document.getElementById('model-select').value;
+
+            if (!apiKey) {
+                alert('⚠️ Please enter an API key to continue.');
+                document.getElementById('api-key-input').focus();
+                return;
+            }
+
+            // Basic validation for API key format
+            if (provider === 'gemini' && !apiKey.startsWith('AIza')) {
+                if (!confirm('⚠️ This doesn\'t look like a valid Gemini API key (should start with "AIza"). Do you want to continue anyway?')) {
+                    return;
+                }
+            }
+
+            currentProvider = provider;
+            currentApiKey = apiKey;
+            currentModel = model;
+
+            localStorage.setItem('ai_provider', provider);
+            localStorage.setItem('ai_model', model);
+            localStorage.setItem(`api_key_${provider}`, apiKey);
+
+            updateProviderBadge();
+            closeSettings();
+
+            // Clear conversation when switching providers
+            conversationHistory = [];
+            appendMessage('bot', `✅ Switched to ${providers[provider].name}. Ready to chat!`);
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            localStorage.setItem('darkMode', isDark);
+
+            const icon = document.querySelector('#theme-toggle .material-icons');
+            icon.textContent = isDark ? 'light_mode' : 'dark_mode';
+        }
+
+        function initializeTheme() {
+            const saved = localStorage.getItem('darkMode');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+            if (saved === 'true' || (saved === null && prefersDark)) {
+                document.body.classList.add('dark-mode');
+                document.querySelector('#theme-toggle .material-icons').textContent = 'light_mode';
+            }
+        }
+
+        async function sendMessage() {
+            // Validate API key before sending
+            if (!currentApiKey || currentApiKey.trim() === '') {
+                appendMessage('bot', '⚠️ Please configure your API key first. Click the settings icon (⚙️) in the header to enter your API key.');
+                openSettings();
+                return;
+            }
+
+            const input = document.getElementById('user-input');
+            const message = input.value.trim();
+            if (!message) return;
+
+            appendMessage('user', message);
+            input.value = '';
+            document.getElementById('send-btn').disabled = true;
+
+            const loadingId = showLoading();
+
+            try {
+                const response = await callAIProvider(message);
+                const loadingElement = document.getElementById(loadingId);
+                if (loadingElement) loadingElement.remove();
+                appendMessage('bot', response);
+            } catch (error) {
+                const loadingElement = document.getElementById(loadingId);
+                if (loadingElement) loadingElement.remove();
+                
+                // Show user-friendly error message
+                let errorMsg = error.message || 'An unknown error occurred';
+                appendMessage('bot', errorMsg);
+                console.error('API Error:', error);
+            } finally {
+                document.getElementById('send-btn').disabled = false;
+                input.focus();
+            }
+        }
+
+        async function callAIProvider(message) {
+            const provider = providers[currentProvider];
+            
+            // Add user message to history
+            if (currentProvider === 'gemini') {
+            conversationHistory.push({
+                role: 'user',
+                parts: [{ text: message }]
+                });
+            } else {
+                conversationHistory.push({
+                    role: 'user',
+                    content: message
+                });
+            }
+
+            if (currentProvider === 'gemini') {
+                return await callGemini();
+            } else if (currentProvider === 'openai' || currentProvider === 'deepseek' || currentProvider === 'groq' || currentProvider === 'mistral') {
+                return await callOpenAICompatible();
+            } else if (currentProvider === 'claude') {
+                return await callClaude();
+            }
+        }
+
+        async function callGemini() {
+            // Validate API key
+            if (!currentApiKey || currentApiKey.trim() === '') {
+                throw new Error('API key is missing. Please enter your API key in settings.');
+            }
+
+            const model = currentModel || providers.gemini.defaultModel;
+            const url = providers.gemini.getApiUrl(currentApiKey.trim(), model);
+            
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ contents: conversationHistory })
+            });
+
+            const data = await response.json();
+
+            // Check for errors in response
+            if (!response.ok || data.error) {
+                let errorMessage = data.error?.message || `HTTP ${response.status}: ${response.statusText}`;
+                
+                // Provide helpful error messages
+                if (errorMessage.includes('API key') || errorMessage.includes('invalid') || errorMessage.includes('leaked')) {
+                    errorMessage = '❌ Invalid API key. Please check your API key in settings and make sure it\'s correct. Get a new key from https://aistudio.google.com/api-keys';
+                    // Clear invalid key
+                    localStorage.removeItem(`api_key_${currentProvider}`);
+                    currentApiKey = null;
+                    setTimeout(() => openSettings(), 2000);
+                } else if (errorMessage.includes('quota') || errorMessage.includes('billing')) {
+                    errorMessage = '❌ API quota exceeded or billing not set up. Please check your Google Cloud billing.';
+                }
+                
+                throw new Error(errorMessage);
+            }
+
+            if (data.candidates && data.candidates.length > 0) {
+                const text = data.candidates[0].content.parts[0].text;
+                conversationHistory.push({
+                    role: 'model',
+                    parts: [{ text }]
+                });
+                return text;
+            }
+
+            throw new Error('No response from API. The API returned an empty response.');
+        }
+
+        async function callOpenAICompatible() {
+            const url = providers[currentProvider].getApiUrl();
+            const messages = conversationHistory.map(msg => ({
+                role: msg.role === 'user' ? 'user' : 'assistant',
+                content: msg.content || msg.parts?.[0]?.text
+            }));
+
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${currentApiKey}`
+                },
+                body: JSON.stringify({
+                    model: currentModel || providers[currentProvider].defaultModel,
+                    messages: messages
+                })
+            });
+
+            const data = await response.json();
+            
+            if (data.error) {
+                throw new Error(data.error.message);
+            }
+
+            if (data.choices && data.choices.length > 0) {
+                const text = data.choices[0].message.content;
+                conversationHistory.push({
+                    role: 'assistant',
+                    content: text
+                });
+                return text;
+            }
+
+            throw new Error('No response from API');
+        }
+
+        async function callClaude() {
+            const url = providers.claude.getApiUrl();
+            const messages = conversationHistory
+                .filter(msg => msg.role !== 'system')
+                .map(msg => ({
+                    role: msg.role === 'user' ? 'user' : 'assistant',
+                    content: msg.content || msg.parts?.[0]?.text
+                }));
+
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-api-key': currentApiKey,
+                    'anthropic-version': '2023-06-01'
+                },
+                body: JSON.stringify({
+                    model: currentModel || providers.claude.defaultModel,
+                    max_tokens: 4096,
+                    messages: messages
+                })
+            });
+
+            const data = await response.json();
+            
+            if (data.error) {
+                throw new Error(data.error.message);
+            }
+
+            if (data.content && data.content.length > 0) {
+                const text = data.content[0].text;
+                conversationHistory.push({
+                    role: 'assistant',
+                    content: text
+                });
+                return text;
+            }
+
+            throw new Error('No response from API');
+        }
+
+        function appendMessage(sender, text) {
+            const chatHistory = document.getElementById('chat-history');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar';
+            avatar.textContent = sender === 'user' ? 'You' : 'AI';
+
+            const content = document.createElement('div');
+            content.className = 'message-content';
+
+            if (sender === 'bot') {
+                content.innerHTML = marked.parse(text);
+            } else {
+                content.textContent = text;
+            }
+
+            messageDiv.appendChild(avatar);
+            messageDiv.appendChild(content);
+            chatHistory.appendChild(messageDiv);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+
+        function showLoading() {
+            const chatHistory = document.getElementById('chat-history');
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = 'loading-' + Date.now();
+            loadingDiv.className = 'loading';
+            loadingDiv.innerHTML = `
+                <div class="message-avatar">AI</div>
+                <div class="loading-dots">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            `;
+            chatHistory.appendChild(loadingDiv);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+            return loadingDiv.id;
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        // Close modal on outside click
+        document.getElementById('settings-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'settings-modal') {
+                closeSettings();
+            }
+        });
+    </script>
+</body>
+</html>
